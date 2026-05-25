@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Header Section -->
+<div class="fade-in" style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>
+        <h1 style="margin: 0; font-size: 2.8rem; background: linear-gradient(135deg, var(--text-primary), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            {{ greeting }}, User
+        </h1>
+        <p style="margin-top: 8px; font-size: 1.1rem; opacity: 0.8;">How are you taking care of yourself today?</p>
+    </div>
+    <div class="glass-panel" style="padding: 12px 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.4);">
+        <i data-lucide="calendar" style="width: 18px; height: 18px; color: var(--primary-color);"></i>
+        <span style="font-weight: 600; font-size: 0.9rem;">{{ now().strftime('%b %d, %Y') }}</span>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    
+    <!-- Left Column -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Quick Stats -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="glass-panel fade-in" style="position: relative; overflow: hidden; border-left: 4px solid var(--primary-color);">
+                <div style="position: absolute; top: -10px; right: -10px; opacity: 0.05;">
+                    <i data-lucide="smile" style="width: 100px; height: 100px;"></i>
+                </div>
+                <p style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; color: var(--primary-hover); margin-bottom: 8px;">Average Mood</p>
+                <div style="display: flex; align-items: baseline; gap: 8px;">
+                    <h2 style="margin: 0; font-size: 2.5rem;">{{ avg_mood }}</h2>
+                    <span style="color: var(--text-secondary); font-size: 1rem;">/ 6.0</span>
+                </div>
+            </div>
+            
+            <div class="glass-panel fade-in" style="position: relative; overflow: hidden; border-left: 4px solid var(--secondary-color); animation-delay: 0.1s;">
+                <div style="position: absolute; top: -10px; right: -10px; opacity: 0.05;">
+                    <i data-lucide="message-circle" style="width: 100px; height: 100px;"></i>
+                </div>
+                <p style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; color: var(--secondary-color); margin-bottom: 8px;">Interactions</p>
+                <div style="display: flex; align-items: baseline; gap: 8px;">
+                    <h2 style="margin: 0; font-size: 2.5rem;">{{ msgs | length }}</h2>
+                    <span style="color: var(--text-secondary); font-size: 1rem;">Total</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Trend Chart -->
+        <div class="glass-panel fade-in" style="animation-delay: 0.2s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">Mood Trends</h3>
+                <div style="font-size: 0.8rem; padding: 4px 12px; background: rgba(0,0,0,0.05); border-radius: 20px; color: var(--text-secondary);">Last 7 entries</div>
+            </div>
+            <div style="height: 300px; width: 100%;">
+                <canvas id="moodChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Daily Quote -->
+        <div class="glass-panel fade-in" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(79, 209, 197, 0.1)); border: 1px solid rgba(102, 126, 234, 0.2); animation-delay: 0.3s;">
+            <i data-lucide="quote" style="width: 24px; height: 24px; color: var(--secondary-color); margin-bottom: 16px; opacity: 0.5;"></i>
+            <p style="font-style: italic; font-size: 1.1rem; line-height: 1.6; color: var(--text-primary); margin-bottom: 0;">
+                "{{ daily_quote }}"
+            </p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="glass-panel fade-in" style="animation-delay: 0.4s;">
+            <h3 style="margin-bottom: 20px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">Quick Actions</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <a href="/chat" style="text-decoration: none;">
+                    <div style="padding: 16px; border-radius: var(--radius-md); background: white; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 12px; transition: all 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateX(5px)'; this.style.borderColor='var(--primary-color)'" onmouseout="this.style.transform='none'; this.style.borderColor='var(--glass-border)'">
+                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(79, 209, 197, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary-color);">
+                            <i data-lucide="message-square"></i>
+                        </div>
+                        <span style="font-weight: 600; color: var(--text-primary);">Start Chatting</span>
+                    </div>
+                </a>
+                <a href="/mood" style="text-decoration: none;">
+                    <div style="padding: 16px; border-radius: var(--radius-md); background: white; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 12px; transition: all 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateX(5px)'; this.style.borderColor='var(--secondary-color)'" onmouseout="this.style.transform='none'; this.style.borderColor='var(--glass-border)'">
+                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(102, 126, 234, 0.1); display: flex; align-items: center; justify-content: center; color: var(--secondary-color);">
+                            <i data-lucide="plus-circle"></i>
+                        </div>
+                        <span style="font-weight: 600; color: var(--text-primary);">Log New Mood</span>
+                    </div>
+                </a>
+                <a href="/suggestions" style="text-decoration: none;">
+                    <div style="padding: 16px; border-radius: var(--radius-md); background: white; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 12px; transition: all 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateX(5px)'; this.style.borderColor='var(--accent-color)'" onmouseout="this.style.transform='none'; this.style.borderColor='var(--glass-border)'">
+                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(237, 137, 54, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-color);">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+                        <span style="font-weight: 600; color: var(--text-primary);">Care Advice</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const labels = {{ chart_labels | safe }};
+        const data = {{ chart_data | safe }};
+        
+        if(labels.length > 0) {
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            
+            // Create gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(79, 209, 197, 0.4)');
+            gradient.addColorStop(1, 'rgba(79, 209, 197, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Mood Level',
+                        data: data,
+                        borderColor: '#4fd1c5',
+                        backgroundColor: gradient,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#4fd1c5',
+                        pointBorderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#2d3748',
+                            bodyColor: '#2d3748',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    const mapping = {1: 'Angry 😠', 2: 'Sad 😢', 3: 'Anxious 😰', 4: 'Neutral 😐', 5: 'Calm 😌', 6: 'Happy 😊'};
+                                    return 'Mood: ' + (mapping[context.parsed.y] || context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 1,
+                            max: 6,
+                            grid: { display: false },
+                            ticks: {
+                                stepSize: 1,
+                                font: { size: 14 },
+                                callback: function(value) {
+                                    const mapping = {1: '😠', 2: '😢', 3: '😰', 4: '😐', 5: '😌', 6: '😊'};
+                                    return mapping[value] || value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('moodChart').parentElement.innerHTML = "<div style='display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color: var(--text-secondary); opacity:0.6;'><i data-lucide='bar-chart-2' style='width:48px; height:48px; margin-bottom:12px;'></i><p>Log your mood to see your trends here.</p></div>";
+            lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

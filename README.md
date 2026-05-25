@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Mental Health Support System 🛡️😌🦾
 
-## Getting Started
+An intelligent, 24/7 mental health support platform designed to provide instant, personalized, and confidential assistance through an AI chatbot interface.
 
-First, run the development server:
+## 🚀 Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### For Users
+- **AI Chat Support**: Real-time interaction with a Gemini-powered chatbot for emotional support.
+- **Mood Tracking**: Interactive logging and visualization of daily emotional states.
+- **Care Advice**: Personalized recommendations (relaxation techniques, exercises) based on mood trends.
+- **Emergency Help**: Quick access to global helplines and crisis intervention resources.
+- **Secure Auth**: Private account management with unique usernames.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### For Professionals & Admins
+- **Professional Dashboard**: Detailed patient analytics, mood charts, and behavioral trend reports.
+- **Crisis Detection**: Automated "Red Flag" system that detects suicidal intent or high-risk behavior in real-time.
+- **Admin Management**: Full control over user accounts, system stats, and audit logs for compliance.
+- **Audit Logging**: Secure tracking of data access and administrative actions.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Technology Stack
+- **Backend**: Python 3.x, Flask
+- **AI/NLP**: Google Gemini Pro (via `google-genai` SDK)
+- **Database**: SQLite (local, encrypted-ready storage)
+- **Frontend**: HTML5, Vanilla CSS3 (Glassmorphism design), JavaScript, Chart.js
+- **Icons**: Lucide Icons
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ⚙️ Installation & Setup
 
-## Learn More
+1. **Clone the project** and navigate to the flask directory:
+   ```powershell
+   cd flask-app
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Create a virtual environment** (recommended):
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\activate
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Install dependencies**:
+   ```powershell
+   pip install -r requirements.txt
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Configure Environment**:
+   Create a `.env` file in the `flask-app` directory and add your API key:
+   ```env
+   GEMINI_API_KEY=your_actual_api_key_here
+   SECRET_KEY=your_secure_session_key
+   ```
 
-## Deploy on Vercel
+5. **Initialize Database**:
+   The system automatically initializes `healthcare.db` on the first run.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. **Start the Server**:
+   ```powershell
+   python app.py
+   ```
+   Visit `http://localhost:5000` in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📊 System Architecture
+The system follows a modular 3-tier architecture:
+- **Presentation Layer**: Responsive web interface with glassmorphism aesthetics.
+- **Application Layer**: Flask backend orchestrating AI evaluations and role-based logic.
+- **Data Layer**: Secure SQLite database storing encrypted-ready PHI (Protected Health Information).
+
+---
+*Developed for research and educational purposes to enhance mental health accessibility.*

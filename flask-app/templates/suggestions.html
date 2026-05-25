@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="glass-panel fade-in" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h2 style="margin: 0;">Care Suggestions</h2>
+        <p style="margin: 0; opacity: 0.8;">Personalized advice based on your average mood of <strong>{{ avg_mood }}</strong>.</p>
+    </div>
+    <div style="font-size: 2.5rem;">
+        {% if avg_mood >= 5 %}😊{% elif avg_mood >= 4 %}😐{% else %}😢{% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;" class="fade-in">
+    {% for item in suggestions %}
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Main Suggestion Card -->
+        <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column; gap: 16px; transition: transform 0.3s;">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(79, 209, 197, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary-color);">
+                <i data-lucide="{{ item.icon }}"></i>
+            </div>
+            <h3 style="margin: 0; font-size: 1.25rem;">{{ item.title }}</h3>
+            <p style="color: var(--text-secondary); margin: 0; line-height: 1.6; font-size: 0.95rem;">{{ item.text }}</p>
+        </div>
+        
+        <!-- Separate Checklist Card -->
+        <div class="glass-panel" style="padding: 16px 20px; background: rgba(255,255,255,0.4); border-style: dashed; border-color: rgba(79, 209, 197, 0.3);">
+            <p style="margin: 0 0 12px 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary-hover);">Action Steps</p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for check in item.checklist %}
+                <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.85rem; color: var(--text-primary); cursor: pointer;">
+                    <input type="checkbox" style="margin-top: 2px; width: 14px; height: 14px; accent-color: var(--primary-color); cursor: pointer;">
+                    <span>{{ check }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

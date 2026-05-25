@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="glass-panel fade-in" style="margin-bottom: 24px;">
+    <h2>Mood History</h2>
+    <p>Track your emotional journey over time.</p>
+</div>
+
+<div class="glass-panel fade-in" style="display: flex; flex-direction: column; gap: 16px; animation-delay: 0.1s;">
+    {% for log in logs %}
+        {% set emojis = {6: '😊 Happy', 5: '😌 Calm', 4: '😐 Neutral', 3: '😰 Anxious', 2: '😢 Sad', 1: '😠 Angry'} %}
+        <div style="padding: 16px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 16px; align-items: center;">
+                <div style="font-size: 2.5rem;">{{ emojis[log['moodLevel']][:1] }}</div>
+                <div>
+                    <h4 style="margin: 0; font-size: 1.1rem;">{{ emojis[log['moodLevel']][2:] }}</h4>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">{{ log['note'] or "No note provided." }}</p>
+                </div>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); opacity: 0.8;">
+                {{ log['createdAt'][:10] }}
+            </div>
+        </div>
+    {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No mood logs yet. Head over to the Mood Log page to create one!</p>
+    {% endfor %}
+</div>
+
+<div class="glass-panel fade-in" style="margin-top: 24px; animation-delay: 0.2s;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0;">Recent Chat History</h2>
+        <button onclick="clearChatHistory()" class="btn-icon" title="Clear Chat History" style="color: var(--danger-color); cursor: pointer;">
+            <i data-lucide="trash-2" style="width: 20px; height: 20px;"></i>
+        </button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
+        {% for msg in msgs %}
+        <div style="padding: 16px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem; color: {{ 'var(--secondary-color)' if msg['sender'] == 'user' else 'var(--primary-color)' }}">{{ msg['sender'] }}</span>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ msg['formatted_date'] }}</span>
+            </div>
+            <p style="margin: 0; white-space: pre-wrap;">{{ msg['content'] }}</p>
+        </div>
+        {% else %}
+        <p style="text-align: center; padding: 40px; color: var(--text-secondary);">No chat history found. Start a conversation!</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function clearChatHistory() {
+        if (!confirm("Are you sure you want to delete all chat history? This cannot be undone.")) return;
+        try {
+            await fetch('/api/chat', { method: 'DELETE' });
+            window.location.reload();
+        } catch(e) {
+            console.error(e);
+            alert("Failed to clear chat history.");
+        }
+    }
+</script>
+{% endblock %}

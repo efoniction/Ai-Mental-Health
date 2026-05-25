@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="fade-in" style="max-width: 600px; margin: 40px auto;">
+    <div style="margin-bottom: 24px;">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="padding: 12px 16px; background: rgba(79, 209, 197, 0.1); border: 1px solid var(--primary-color); color: var(--primary-color); border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 10px;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="glass-panel" style="padding: 40px; text-align: center;">
+        <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: inline-flex; align-items: center; justify-content: center; color: white; margin-bottom: 24px; font-size: 2.5rem; font-weight: 700;">
+            {{ user.name[0] | upper }}
+        </div>
+        
+        <h2 style="margin: 0;">{{ user.name }}</h2>
+        <p style="color: var(--text-secondary); margin-top: 4px;">@{{ user.username }}</p>
+
+        <div style="margin: 32px 0; text-align: left; display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
+                <i data-lucide="user" style="color: var(--accent-color);"></i>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Full Name</label>
+                    <p style="margin: 2px 0 0 0; font-weight: 600;">{{ user.name }}</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
+                <i data-lucide="mail" style="color: var(--secondary-color);"></i>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Email Address</label>
+                    <p style="margin: 2px 0 0 0; font-weight: 600;">{{ user.email }}</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
+                <i data-lucide="phone" style="color: var(--success-color);"></i>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Contact Number</label>
+                    <p style="margin: 2px 0 0 0; font-weight: 600;">{{ user.contact or 'Not provided' }}</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white; border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
+                <i data-lucide="shield" style="color: var(--primary-color);"></i>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Account Role</label>
+                    <p style="margin: 2px 0 0 0; font-weight: 600; text-transform: capitalize;">{{ user.role }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button onclick="toggleModal('editProfileModal')" class="btn-primary" style="padding: 10px 24px;">Edit Profile</button>
+            <a href="/logout" class="btn-primary" style="background: var(--danger-color); padding: 10px 24px;">Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 450px; padding: 32px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+            <h3 style="margin: 0;">Update Profile Info</h3>
+            <button onclick="toggleModal('editProfileModal')" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
+        </div>
+        <form action="/profile/update" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Full Name</label>
+                <input type="text" name="name" class="input-glass" value="{{ user.name }}" placeholder="John Doe" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Email Address</label>
+                <input type="email" name="email" class="input-glass" value="{{ user.email }}" placeholder="john@example.com" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Contact Number</label>
+                <input type="text" name="contact" class="input-glass" value="{{ user.contact or '' }}" placeholder="+1 234 567 890">
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+        if (modal.style.display === 'flex') {
+            lucide.createIcons();
+        }
+    }
+</script>
+{% endblock %}

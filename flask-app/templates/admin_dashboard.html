@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="fade-in">
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="margin: 0;">System Administration</h1>
+            <p style="margin-top: 8px; color: var(--text-secondary);">Manage users and monitor system performance.</p>
+        </div>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="padding: 8px 16px; background: rgba(79, 209, 197, 0.1); border: 1px solid var(--primary-color); color: var(--primary-color); border-radius: var(--radius-sm); font-size: 0.85rem;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px;">
+        <div class="glass-panel" style="text-align: center; border-bottom: 4px solid var(--primary-color);">
+            <p style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;">Total Users</p>
+            <h2 style="margin: 0; font-size: 2.5rem;">{{ stats.total_users }}</h2>
+        </div>
+        <div class="glass-panel" style="text-align: center; border-bottom: 4px solid var(--secondary-color);">
+            <p style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;">AI Interactions</p>
+            <h2 style="margin: 0; font-size: 2.5rem;">{{ stats.total_messages }}</h2>
+        </div>
+        <div class="glass-panel" style="text-align: center; border-bottom: 4px solid var(--accent-color);">
+            <p style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;">Mood Logs</p>
+            <h2 style="margin: 0; font-size: 2.5rem;">{{ stats.total_logs }}</h2>
+        </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="glass-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 style="margin: 0;">User Management</h3>
+            <button onclick="toggleModal('addUserModal')" class="btn-primary" style="font-size: 0.85rem; padding: 8px 16px;">+ Add New User</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <th style="padding: 12px 0;">Name</th>
+                        <th style="padding: 12px 0;">Username</th>
+                        <th style="padding: 12px 0;">Role</th>
+                        <th style="padding: 12px 0;">Joined</th>
+                        <th style="padding: 12px 0; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.02); font-size: 0.95rem;">
+                        <td style="padding: 16px 0; font-weight: 600;">{{ user.name }}</td>
+                        <td style="padding: 16px 0; color: var(--text-secondary);">@{{ user.username }}</td>
+                        <td style="padding: 16px 0;">
+                            <span style="padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background: {{ 'rgba(79, 209, 197, 0.1)' if user.role == 'user' else 'rgba(102, 126, 234, 0.1)' if user.role == 'pro' else 'rgba(237, 137, 54, 0.1)' }}; color: {{ 'var(--primary-color)' if user.role == 'user' else 'var(--secondary-color)' if user.role == 'pro' else 'var(--accent-color)' }};">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td style="padding: 16px 0; color: var(--text-secondary);">{{ user.createdAt[:10] }}</td>
+                        <td style="padding: 16px 0; text-align: right;">
+                            <a href="/professional/user/{{ user.id }}" class="btn-icon" style="width: 32px; height: 32px; color: var(--secondary-color); display: inline-flex; align-items: center; justify-content: center; margin-right: 4px;" title="View Report"><i data-lucide="eye" style="width: 14px; height: 14px;"></i></a>
+                            <button onclick="showResetModal('{{ user.id }}', '{{ user.username }}')" class="btn-icon" style="width: 32px; height: 32px; color: var(--accent-color); cursor: pointer; margin-right: 4px;" title="Reset Password"><i data-lucide="key" style="width: 14px; height: 14px;"></i></button>
+                            <button onclick="showDeleteConfirm('{{ user.id }}', '{{ user.username }}')" class="btn-icon" style="width: 32px; height: 32px; color: var(--danger-color); cursor: pointer;" title="Delete User"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="addUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 450px; padding: 32px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+            <h3 style="margin: 0;">Add New User</h3>
+            <button onclick="toggleModal('addUserModal')" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
+        </div>
+        <form action="/admin/user/add" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Full Name</label>
+                <input type="text" name="name" class="input-glass" placeholder="John Doe" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Username</label>
+                <input type="text" name="username" class="input-glass" placeholder="johndoe" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Email</label>
+                <input type="email" name="email" class="input-glass" placeholder="john@example.com" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Contact</label>
+                <input type="text" name="contact" class="input-glass" placeholder="+1 234 567 890">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Password</label>
+                <input type="password" name="password" class="input-glass" placeholder="••••••••" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">Role</label>
+                <select name="role" class="input-glass">
+                    <option value="user">User</option>
+                    <option value="pro">Mental Health Professional</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 8px;">Create User</button>
+        </form>
+    </div>
+</div>
+
+<!-- Password Reset Modal -->
+<div id="resetPasswordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2500; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 400px; padding: 32px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+            <h3 style="margin: 0;">Reset Password</h3>
+            <button onclick="toggleModal('resetPasswordModal')" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">Setting new password for <strong id="resetTargetUser"></strong></p>
+        <form action="/admin/user/reset-password" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
+            <input type="hidden" name="user_id" id="resetUserId">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 0.85rem; font-weight: 600;">New Password</label>
+                <input type="password" name="new_password" class="input-glass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 8px;">Update Password</button>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 450px; padding: 32px; border: 1px solid var(--danger-color); background: rgba(255,255,255,0.95);">
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+            <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(245, 101, 101, 0.1); color: var(--danger-color); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="alert-triangle"></i>
+            </div>
+            <h3 style="margin: 0;">System Message</h3>
+        </div>
+        <p style="margin: 0 0 24px 0; line-height: 1.6; color: var(--text-primary);">
+            Are you sure you want to delete user <strong id="deleteTargetUser"></strong>? 
+            <br><span style="font-size: 0.9rem; color: var(--text-secondary);">All their chat history and mood logs will be permanently removed.</span>
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+            <button onclick="toggleModal('deleteConfirmModal')" class="btn-primary" style="background: white; color: var(--text-primary); border: 1px solid var(--glass-border);">Cancel</button>
+            <form id="deleteUserForm" method="POST" style="margin: 0;">
+                <button type="submit" class="btn-primary" style="background: var(--danger-color);">Delete User</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+        if (modal.style.display === 'flex') {
+            lucide.createIcons();
+        }
+    }
+
+    function showDeleteConfirm(userId, username) {
+        document.getElementById('deleteTargetUser').textContent = '@' + username;
+        document.getElementById('deleteUserForm').action = '/admin/user/delete/' + userId;
+        toggleModal('deleteConfirmModal');
+    }
+
+    function showResetModal(userId, username) {
+        document.getElementById('resetUserId').value = userId;
+        document.getElementById('resetTargetUser').textContent = '@' + username;
+        toggleModal('resetPasswordModal');
+    }
+</script>
+{% endblock %}

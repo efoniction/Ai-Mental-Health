@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="fade-in">
+    <div style="margin-bottom: 32px; display: flex; align-items: center; gap: 16px;">
+        <a href="/professional" class="btn-icon" style="background: white;"><i data-lucide="arrow-left"></i></a>
+        <div>
+            <h1 style="margin: 0;">Patient: {{ target_user.name }}</h1>
+            <p style="margin-top: 4px; color: var(--text-secondary);">Individual behavioral trend and communication history</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 32px;">
+        <!-- Patient Info Card -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 20px;">Patient Profile</h3>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Email</label>
+                    <p style="margin: 4px 0 0 0; font-weight: 600;">{{ target_user.email }}</p>
+                </div>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Contact</label>
+                    <p style="margin: 4px 0 0 0; font-weight: 600;">{{ target_user.contact or 'Not provided' }}</p>
+                </div>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Username</label>
+                    <p style="margin: 4px 0 0 0; font-weight: 600;">@{{ target_user.username }}</p>
+                </div>
+                <div>
+                    <label style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700;">Joined On</label>
+                    <p style="margin: 4px 0 0 0; font-weight: 600;">{{ target_user.createdAt[:10] }}</p>
+                </div>
+                <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.05);">
+                <button class="btn-primary" style="width: 100%;">Schedule Session</button>
+            </div>
+        </div>
+
+        <!-- Trend Chart Card -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 20px;">Mood Trend (Last 10 Logs)</h3>
+            <div style="height: 250px;">
+                <canvas id="userTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <!-- Recent Messages -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 20px;">Recent AI Interactions</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                {% for msg in msgs %}
+                    <div style="padding: 12px; border-radius: var(--radius-sm); background: {{ 'rgba(245, 101, 101, 0.1)' if msg.isCrisis else 'white' }}; border: 1px solid {{ 'var(--danger-color)' if msg.isCrisis else 'rgba(0,0,0,0.05)' }};">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="font-size: 0.75rem; font-weight: 700; color: {{ 'var(--danger-color)' if msg.isCrisis else 'var(--secondary-color)' }};">
+                                {{ msg.sender | upper }} {{ '🚨 CRISIS DETECTED' if msg.isCrisis else '' }}
+                            </span>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">{{ msg.createdAt[11:16] }}</span>
+                        </div>
+                        <p style="margin: 0; font-size: 0.9rem; line-height: 1.4;">{{ msg.content }}</p>
+                        {% if msg.emotion %}
+                        <div style="margin-top: 6px; font-size: 0.75rem; opacity: 0.8;">Emotion: <strong>{{ msg.emotion }}</strong></div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Mood Log History -->
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 20px;">Mood History</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                {% for log in logs %}
+                    <div style="padding: 12px; border-radius: var(--radius-sm); background: white; border: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px;">
+                        <div style="font-size: 1.5rem;">
+                            {% set mapping = {1: '😠', 2: '😢', 3: '😰', 4: '😐', 5: '😌', 6: '😊'} %}
+                            {{ mapping[log.moodLevel] }}
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">Level {{ log.moodLevel }}/6</span>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">{{ log.createdAt[:10] }}</span>
+                            </div>
+                            {% if log.note %}
+                            <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">"{{ log.note }}"</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('userTrendChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels | safe }},
+            datasets: [{
+                label: 'Mood Level',
+                data: {{ chart_data | safe }},
+                borderColor: '#4fd1c5',
+                backgroundColor: 'rgba(79, 209, 197, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#4fd1c5',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 1, max: 6, ticks: { stepSize: 1 } },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

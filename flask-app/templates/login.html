@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 450px; margin: 40px auto;">
+    <div class="glass-panel fade-in" style="padding: 40px;">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: inline-flex; align-items: center; justify-content: center; color: white; margin-bottom: 16px;">
+                <i data-lucide="shield-check" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h2 style="margin: 0;">Welcome Back</h2>
+            <p style="margin-top: 8px; color: var(--text-secondary);">Please login to your account</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="padding: 12px; background: rgba(245, 101, 101, 0.1); border: 1px solid var(--danger-color); color: var(--danger-color); border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 0.9rem;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-weight: 500; font-size: 0.9rem;">Username</label>
+                <input type="text" name="username" class="input-glass" placeholder="your_username" required>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="font-weight: 500; font-size: 0.9rem;">Password</label>
+                    <a href="/forgot-password" style="font-size: 0.8rem; color: var(--secondary-color); text-decoration: none;">Forgot Password?</a>
+                </div>
+                <input type="password" name="password" class="input-glass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 10px; padding: 14px;">Login</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 32px; font-size: 0.9rem; color: var(--text-secondary);">
+            Don't have an account? <a href="/register" style="color: var(--secondary-color); font-weight: 600; text-decoration: none;">Register Now</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

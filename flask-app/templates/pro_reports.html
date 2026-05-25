@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="fade-in">
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="margin: 0;">Patient Reports & Analytics</h1>
+            <p style="margin-top: 8px; color: var(--text-secondary);">Monitor patient well-being and behavioral trends.</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button class="btn-primary" style="background: white; color: var(--text-primary); border: 1px solid var(--glass-border);">
+                <i data-lucide="download" style="width: 16px; height: 16px; margin-right: 8px; vertical-align: middle;"></i>Export Data
+            </button>
+            <button class="btn-primary">Generate Batch Report</button>
+        </div>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="glass-panel">
+            <h3 style="margin-bottom: 24px;">Recent Patient Activity</h3>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for patient in user_moods %}
+                <div style="padding: 20px; border-radius: var(--radius-md); background: white; border: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--secondary-color);">
+                            {{ patient.name[0] | upper }}
+                        </div>
+                        <div>
+                            <h4 style="margin: 0;">{{ patient.name }}</h4>
+                            <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">Last updated: {{ patient.createdAt or 'Never' }}</p>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.25rem; margin-bottom: 4px;">
+                            {% if patient.crisisCount > 0 %}
+                                <span style="background: var(--danger-color); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 800; vertical-align: middle; margin-right: 8px;">🚨 {{ patient.crisisCount }} ALERTS</span>
+                            {% endif %}
+                            {% if patient.moodLevel %}
+                                {% set mapping = {1: '😠', 2: '😢', 3: '😰', 4: '😐', 5: '😌', 6: '😊'} %}
+                                {{ mapping[patient.moodLevel] }} 
+                                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">{{ patient.moodLevel }}/6</span>
+                            {% else %}
+                                <span style="font-size: 0.85rem; color: var(--text-secondary);">No Data</span>
+                            {% endif %}
+                        </div>
+                        <a href="/professional/user/{{ patient.id }}" style="font-size: 0.85rem; color: var(--primary-color); font-weight: 600; text-decoration: none;">View Detail Trend →</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="glass-panel" style="background: linear-gradient(135deg, rgba(79, 209, 197, 0.1), rgba(102, 126, 234, 0.1));">
+                <h3 style="margin-bottom: 16px; font-size: 1.1rem;">Behavioral Alerts</h3>
+                <div style="padding: 12px; background: white; border-radius: var(--radius-sm); border: 1px solid var(--danger-color); display: flex; gap: 12px;">
+                    <i data-lucide="alert-circle" style="color: var(--danger-color); width: 20px; height: 20px;"></i>
+                    <p style="margin: 0; font-size: 0.85rem; color: var(--text-primary);"><strong>3 Patients</strong> showing downward mood trends over 48 hours.</p>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 16px; font-size: 1.1rem;">Intervention Tools</h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button style="width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: white; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="video" style="width: 18px; height: 18px; color: var(--secondary-color);"></i>
+                        <span style="font-size: 0.9rem; font-weight: 500;">Start Video Consult</span>
+                    </button>
+                    <button style="width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: white; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="mail" style="width: 18px; height: 18px; color: var(--secondary-color);"></i>
+                        <span style="font-size: 0.9rem; font-weight: 500;">Email Support Plan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

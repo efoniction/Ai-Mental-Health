@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="glass-panel fade-in" style="text-align: center; margin-bottom: 40px; padding: 40px;">
+    <h2 style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+        <i data-lucide="sparkles" style="color: var(--primary-color);"></i> How are you feeling?
+    </h2>
+    <p style="color: var(--text-secondary);">Take a moment to check in with yourself.</p>
+</div>
+
+<div class="glass-panel fade-in" style="padding: 32px; animation-delay: 0.1s;">
+    <div id="mood-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;">
+        <!-- Filled by JS -->
+    </div>
+    
+    <textarea id="mood-note" class="input-glass" rows="4" placeholder="Add a note about why you feel this way (optional)..." style="margin-bottom: 24px; resize: none;"></textarea>
+    
+    <button id="save-mood" class="btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        Save Mood Log
+    </button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const moodOptions = [
+        { value: 6, emoji: '😊', label: 'Happy' },
+        { value: 5, emoji: '😌', label: 'Calm' },
+        { value: 4, emoji: '😐', label: 'Neutral' },
+        { value: 3, emoji: '😰', label: 'Anxious' },
+        { value: 2, emoji: '😢', label: 'Sad' },
+        { value: 1, emoji: '😠', label: 'Angry' }
+    ];
+
+    let selectedLevel = 4;
+    const grid = document.getElementById('mood-grid');
+
+    function renderGrid() {
+        grid.innerHTML = '';
+        moodOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            const isSelected = selectedLevel === opt.value;
+            btn.style.display = 'flex';
+            btn.style.flexDirection = 'column';
+            btn.style.alignItems = 'center';
+            btn.style.gap = '8px';
+            btn.style.padding = '16px 8px';
+            btn.style.borderRadius = '16px';
+            btn.style.border = isSelected ? '2px solid var(--primary-color)' : '1px solid var(--glass-border)';
+            btn.style.background = isSelected ? 'rgba(79, 209, 197, 0.1)' : 'white';
+            btn.style.cursor = 'pointer';
+            btn.style.transition = 'all 0.2s';
+            
+            btn.innerHTML = `
+                <span style="font-size: 2.5rem;">${opt.emoji}</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: ${isSelected ? 'var(--primary-hover)' : 'var(--text-secondary)'}">${opt.label}</span>
+            `;
+            
+            btn.onclick = () => {
+                selectedLevel = opt.value;
+                renderGrid();
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    renderGrid();
+
+    document.getElementById('save-mood').onclick = async () => {
+        const note = document.getElementById('mood-note').value;
+        const btn = document.getElementById('save-mood');
+        btn.innerText = 'Saving...';
+        btn.disabled = true;
+
+        await fetch('/api/mood', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ level: selectedLevel, note })
+        });
+
+        window.location.href = '/history';
+    };
+</script>
+{% endblock %}

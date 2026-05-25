@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-panel fade-in" style="display: flex; flex-direction: column; height: calc(100vh - 180px); max-width: 800px; margin: 40px auto; padding: 0; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.1);">
+    
+    <!-- Header -->
+    <div style="padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="margin-bottom: 0;">Chat with Healthcare</h2>
+            <p style="margin: 0; font-size: 0.85rem;">Your safe space to talk.</p>
+        </div>
+        <a href="/suggestions" style="text-decoration: none;">
+            <button class="btn-primary" style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; padding: 6px 12px;">
+                <i data-lucide="alert-circle" style="width: 16px; height: 16px;"></i> Get Suggestions
+            </button>
+        </a>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages-container" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; flex-direction: row; gap: 12px; align-items: flex-end;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary-color); display: flex; align-items: center; justify-content: center; color: white;">
+                <i data-lucide="bot" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div style="max-width: 70%; padding: 12px 16px; border-top-left-radius: var(--radius-md); border-top-right-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); border-bottom-left-radius: 4px; background: rgba(255,255,255,0.8); color: var(--text-primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <p style="margin: 0; white-space: pre-wrap;">Hello! I'm Healthcare. How are you feeling today?</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" style="display: none; padding: 0 20px 20px 20px; gap: 12px; align-items: center;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary-color); display: flex; align-items: center; justify-content: center; color: white;">
+            <i data-lucide="bot" style="width: 20px; height: 20px;"></i>
+        </div>
+        <div style="padding: 12px; background: rgba(255,255,255,0.8); border-radius: var(--radius-md);">
+            <span class="dot-pulse">Thinking...</span>
+        </div>
+    </div>
+
+    <!-- Input -->
+    <div style="padding: 20px; border-top: 1px solid var(--glass-border); display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,0.5);">
+        <button id="mic-btn" class="btn-icon" title="Use voice input">
+            <i data-lucide="mic" style="width: 20px; height: 20px;"></i>
+        </button>
+        <input type="text" id="chat-input" placeholder="Type your message..." class="input-glass" style="flex: 1;">
+        <button id="send-btn" class="btn-primary" style="padding: 12px;">
+            <i data-lucide="send" style="width: 20px; height: 20px;"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const container = document.getElementById('messages-container');
+    const loading = document.getElementById('loading');
+    const micBtn = document.getElementById('mic-btn');
+    let isRecording = false;
+
+    function scrollToBottom() {
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function addMessage(text, isUser, emotion = null) {
+        const div = document.createElement('div');
+        div.style.display = 'flex';
+        div.style.flexDirection = isUser ? 'row-reverse' : 'row';
+        div.style.gap = '12px';
+        div.style.alignItems = 'flex-end';
+        
+        const avatar = document.createElement('div');
+        avatar.style.width = '36px';
+        avatar.style.height = '36px';
+        avatar.style.borderRadius = '50%';
+        avatar.style.background = isUser ? 'var(--secondary-color)' : 'var(--primary-color)';
+        avatar.style.display = 'flex';
+        avatar.style.alignItems = 'center';
+        avatar.style.justifyContent = 'center';
+        avatar.style.color = 'white';
+        avatar.innerHTML = isUser ? '<i data-lucide="user" style="width:20px;height:20px;"></i>' : '<i data-lucide="bot" style="width:20px;height:20px;"></i>';
+
+        const bubble = document.createElement('div');
+        bubble.style.maxWidth = '70%';
+        bubble.style.padding = '12px 16px';
+        bubble.style.borderTopLeftRadius = 'var(--radius-md)';
+        bubble.style.borderTopRightRadius = 'var(--radius-md)';
+        bubble.style.borderBottomRightRadius = isUser ? '4px' : 'var(--radius-md)';
+        bubble.style.borderBottomLeftRadius = isUser ? 'var(--radius-md)' : '4px';
+        bubble.style.background = isUser ? 'var(--secondary-color)' : 'rgba(255,255,255,0.8)';
+        bubble.style.boxShadow = '0 2px 5px rgba(0,0,0,0.05)';
+        
+        const p = document.createElement('p');
+        p.style.margin = '0';
+        p.style.color = isUser ? 'white' : 'var(--text-primary)';
+        p.style.fontWeight = isUser ? '500' : 'normal';
+        p.style.lineHeight = '1.4';
+        p.style.whiteSpace = 'pre-wrap';
+        p.textContent = text;
+        
+        bubble.appendChild(p);
+
+        if (emotion && emotion !== 'neutral' && !isUser) {
+            const em = document.createElement('div');
+            em.style.fontSize = '0.75rem';
+            em.style.marginTop = '6px';
+            em.style.opacity = '0.8';
+            em.style.fontStyle = 'italic';
+            em.textContent = `Detected emotion: ${emotion}`;
+            bubble.appendChild(em);
+        }
+
+        div.appendChild(avatar);
+        div.appendChild(bubble);
+        container.appendChild(div);
+        lucide.createIcons();
+        scrollToBottom();
+    }
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+        
+        addMessage(text, true);
+        input.value = '';
+        loading.style.display = 'flex';
+        scrollToBottom();
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await res.json();
+            
+            loading.style.display = 'none';
+            if (data.reply) {
+                addMessage(data.reply, false, data.emotion);
+            }
+        } catch (e) {
+            console.error(e);
+            loading.style.display = 'none';
+        }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    micBtn.addEventListener('click', () => {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert("Your browser doesn't support speech recognition.");
+            return;
+        }
+
+        if (isRecording) return; // Ignore if already recording
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+            isRecording = true;
+            micBtn.classList.add('active');
+            micBtn.innerHTML = '<i data-lucide="mic-off" style="width: 20px; height: 20px;"></i>';
+            lucide.createIcons();
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            input.value = (input.value + ' ' + transcript).trim();
+        };
+
+        recognition.onerror = (event) => {
+            console.error(event.error);
+            isRecording = false;
+            micBtn.classList.remove('active');
+            micBtn.innerHTML = '<i data-lucide="mic" style="width: 20px; height: 20px;"></i>';
+            lucide.createIcons();
+        };
+
+        recognition.onend = () => {
+            isRecording = false;
+            micBtn.classList.remove('active');
+            micBtn.innerHTML = '<i data-lucide="mic" style="width: 20px; height: 20px;"></i>';
+            lucide.createIcons();
+        };
+
+        recognition.start();
+    });
+</script>
+{% endblock %}

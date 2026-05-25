@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mental Health Support</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .px-6 { padding-left: 24px; padding-right: 24px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .py-8 { padding-top: 32px; padding-bottom: 32px; }
+        .min-h-screen { min-height: 100vh; }
+        .flex-1 { flex: 1; }
+        a { text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+    
+    <div class="flex flex-col min-h-screen">
+        <header class="glass-header flex items-center justify-between px-6 py-4" style="position: sticky; top: 0; z-index: 1000;">
+            <a href="/" class="flex items-center gap-2" style="color: var(--primary-color); font-weight: 700; font-size: 1.25rem;">
+                <i data-lucide="heart" fill="currentColor"></i>
+                <span>Healthcare</span>
+            </a>
+            <nav class="flex gap-6 items-center">
+                {% if current_user %}
+                    {% if user_role == 'admin' %}
+                    <a href="/admin" class="flex items-center gap-2" style="color: var(--accent-color); font-weight: 700;">
+                        <i data-lucide="settings"></i> <span>Admin</span>
+                    </a>
+                    {% elif user_role == 'pro' %}
+                    <a href="/professional" class="flex items-center gap-2" style="color: var(--secondary-color); font-weight: 700;">
+                        <i data-lucide="bar-chart-2"></i> <span>Pro Reports</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="/" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="home"></i> <span>Dashboard</span>
+                    </a>
+                    <a href="/chat" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="message-circle"></i> <span>Chat</span>
+                    </a>
+                    <a href="/suggestions" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="sparkles"></i> <span>Suggestions</span>
+                    </a>
+                    <a href="/mood" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="smile"></i> <span>Mood Log</span>
+                    </a>
+                    <a href="/history" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="calendar"></i> <span>History</span>
+                    </a>
+                    <a href="/emergency" class="flex items-center gap-2" style="color: var(--danger-color); font-weight: 700;">
+                        <i data-lucide="alert-triangle"></i> <span>Emergency</span>
+                    </a>
+                    <a href="/profile" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500; margin-left: 10px;">
+                        <i data-lucide="user"></i> <span>Profile</span>
+                    </a>
+                    <a href="/logout" class="flex items-center gap-2" style="color: var(--text-secondary); font-weight: 500;">
+                        <i data-lucide="log-out"></i> <span>Logout</span>
+                    </a>
+                {% else %}
+                    <a href="/emergency" class="flex items-center gap-2" style="color: var(--danger-color); font-weight: 700;">
+                        <i data-lucide="alert-triangle"></i> <span>Emergency Help</span>
+                    </a>
+                    <a href="/login" class="flex items-center gap-2" style="color: var(--secondary-color); font-weight: 600;">
+                        <i data-lucide="log-in"></i> <span>Login</span>
+                    </a>
+                    <a href="/register" class="btn-primary" style="font-size: 0.85rem; padding: 8px 16px;">
+                        Join Now
+                    </a>
+                {% endif %}
+            </nav>
+        </header>
+        
+        <main class="flex-1 container py-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
